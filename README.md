@@ -1,0 +1,2 @@
+# Slotify-
+Slotify Booking API
