@@ -5,7 +5,7 @@ const app = express();
 app.use(express.json());
 
 // Import slots routes
-const slotsRoutes = require('./slots');
+const slotsRoutes = require('./models/Slot');
 
 // Connect routes
 app.use('/api/slots', slotsRoutes);
