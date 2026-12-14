@@ -1,122 +1,69 @@
 const express = require('express');
-
 const router = express.Router();
+const Slot = require('./models/Slot');
 
-// Temporary storage
-let slots = [];
-
-// GET API - Get all slots
-router.get('/', (req, res) => {
-    res.status(200).json({
-        success: true,
-        message: 'All slots fetched successfully',
-        data: slots
-    });
+// GET all slots
+router.get('/', async (req, res) => {
+    try {
+        const slots = await Slot.find();
+        res.status(200).json({
+            success: true,
+            data: slots
+        });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
 });
 
 // GET slot by ID
-router.get('/:id', (req, res) => {
-    const id = Number(req.params.id);
-
-    const slot = slots.find(s => s.id === id);
-
-    if (!slot) {
-        return res.status(404).json({
-            success: false,
-            message: 'Slot not found'
-        });
+router.get('/:id', async (req, res) => {
+    try {
+        const slot = await Slot.findById(req.params.id);
+        if (!slot) return res.status(404).json({ message: 'Slot not found' });
+        res.status(200).json({ success: true, data: slot });
+    } catch (error) {
+        res.status(400).json({ message: error.message });
     }
-
-    res.status(200).json({
-        success: true,
-        data: slot
-    });
 });
 
-// POST API - Create new slot
-router.post('/', (req, res) => {
-
-    const { name, date, time } = req.body;
-
-    // Validation
-    if (!name || !date || !time) {
-        return res.status(400).json({
-            success: false,
-            message: 'Name, date and time are required'
-        });
+// POST create slot
+router.post('/', async (req, res) => {
+    try {
+        const { name, date, time } = req.body;
+        if (!name || !date || !time) {
+            return res.status(400).json({ message: 'All fields are required' });
+        }
+        const slot = await Slot.create({ name, date, time });
+        res.status(201).json({ success: true, data: slot });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
     }
-
-    const newSlot = {
-        id: Date.now(),
-        name: name,
-        date: date,
-        time: time
-    };
-
-    slots.push(newSlot);
-
-    res.status(201).json({
-        success: true,
-        message: 'Slot created successfully',
-        data: newSlot
-    });
-});
-// PUT API - Update a slot
-router.put('/:id', (req, res) => {
-
-    const slotId = Number(req.params.id);
-
-    const { name, date, time } = req.body;
-
-    const slot = slots.find(s => s.id === slotId);
-
-    if (!slot) {
-        return res.status(404).json({
-            success: false,
-            message: 'Slot not found'
-        });
-    }
-
-    if (!name || !date || !time) {
-        return res.status(400).json({
-            success: false,
-            message: 'All fields are required'
-        });
-    }
-
-    slot.name = name;
-    slot.date = date;
-    slot.time = time;
-
-    res.status(200).json({
-        success: true,
-        message: 'Slot updated successfully',
-        data: slot
-    });
 });
 
-// DELETE API - Delete a slot
-router.delete('/:id', (req, res) => {
-
-    const slotId = Number(req.params.id);
-
-    const index = slots.findIndex(
-        s => s.id === slotId
-    );
-
-    if (index === -1) {
-        return res.status(404).json({
-            success: false,
-            message: 'Slot not found'
-        });
+// PUT update slot
+router.put('/:id', async (req, res) => {
+    try {
+        const slot = await Slot.findByIdAndUpdate(
+            req.params.id,
+            req.body,
+            { new: true, runValidators: true }
+        );
+        if (!slot) return res.status(404).json({ message: 'Slot not found' });
+        res.status(200).json({ success: true, data: slot });
+    } catch (error) {
+        res.status(400).json({ message: error.message });
     }
-
-    const deletedSlot = slots.splice(index, 1);
-
-    res.status(200).json({
-        success: true,
-        message: 'Slot deleted successfully',
-        data: deletedSlot[0]
-    });
 });
+
+// DELETE slot
+router.delete('/:id', async (req, res) => {
+    try {
+        const slot = await Slot.findByIdAndDelete(req.params.id);
+        if (!slot) return res.status(404).json({ message: 'Slot not found' });
+        res.status(200).json({ success: true, data: slot });
+    } catch (error) {
+        res.status(400).json({ message: error.message });
+    }
+});
+
 module.exports = router;
